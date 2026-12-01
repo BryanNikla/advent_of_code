@@ -63,9 +63,8 @@ func day1part1(input string) int {
 		n, _ := strconv.Atoi(s)
 		occurences[n]++
 	}
-
 	top3 := getInOccurenceMap(occurences, 3, false)
-	return utils.Multiply(top3[0], top3[1], top3[2])
+	return utils.Multiply(top3...)
 }
 
 func day1part2(input string) int {
@@ -75,5 +74,5 @@ func day1part2(input string) int {
 		occurences[n]++
 	}
 	least3 := getInOccurenceMap(occurences, 3, true)
-	return utils.Multiply(least3[0], least3[1], least3[2])
+	return utils.Multiply(least3...)
 }
