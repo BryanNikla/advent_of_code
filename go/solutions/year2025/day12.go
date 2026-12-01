@@ -1,7 +1,6 @@
 package year2025
 
 import (
-	"fmt"
 	"strings"
 
 	"advent_of_code/registry"
@@ -105,6 +104,5 @@ func day12part1(input string) int {
 		// TODO: Make solution actually work for test data..
 	}
 
-	fmt.Printf("regionsThatCanFitTheirPresents: %d\n", regionsThatCanFitTheirPresents)
 	return regionsThatCanFitTheirPresents
 }

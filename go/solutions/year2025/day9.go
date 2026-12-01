@@ -74,7 +74,6 @@ func day9part2(input string) int {
 
 		if cornersAreGood {
 			if !RectangleIntersectsPolygonEdges(corners, coordinates) {
-				fmt.Printf("ANSWER: %d\n", pair.Area)
 				return pair.Area
 			}
 

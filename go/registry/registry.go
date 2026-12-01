@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"path/filepath"
 	"slices"
+	"sync"
 	"time"
 )
 
@@ -101,9 +103,40 @@ func runPart(p Part, year int, day int, part int) (result Result) {
 	return result
 }
 
+// repoRoot - The folder holding the shared inputs/ directory (the repo root), found by walking up from the
+// working directory. Lets the runner work from go/ or any other folder inside the repo.
+var repoRoot = sync.OnceValues(func() (string, error) {
+	dir, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	for {
+		if info, err := os.Stat(filepath.Join(dir, "inputs")); err == nil && info.IsDir() {
+			return dir, nil
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return "", errors.New("could not find an inputs/ folder in this directory or any parent")
+		}
+		dir = parent
+	}
+})
+
+// readInput - Inputs are shared by every language at <repo>/inputs/YYYY/DD.txt. Part 2 uses
+// inputs/YYYY/DD.p2.txt when it exists (for puzzles whose part 2 example differs), otherwise it shares part 1's.
 func readInput(year int, day int, part int) (string, error) {
-	path := fmt.Sprintf("inputs/y%d-d%d-p%d.txt", year, day, part)
-	b, err := os.ReadFile(path)
+	root, err := repoRoot()
+	if err != nil {
+		return "", err
+	}
+	path := fmt.Sprintf("inputs/%d/%02d.txt", year, day) // relative to root, which keeps error messages short
+	if part == 2 {
+		p2 := fmt.Sprintf("inputs/%d/%02d.p2.txt", year, day)
+		if _, err := os.Stat(filepath.Join(root, p2)); err == nil {
+			path = p2
+		}
+	}
+	b, err := os.ReadFile(filepath.Join(root, path))
 	if errors.Is(err, os.ErrNotExist) {
 		return "", fmt.Errorf("missing input file %s", path)
 	}

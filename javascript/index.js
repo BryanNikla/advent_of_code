@@ -96,8 +96,8 @@ function execute(year, day) {
         }
 
         const solution_path = path.resolve(__dirname, String(year), zeroPad(day, 2), "solution.js");
-        const test1_path = path.resolve(__dirname, String(year), zeroPad(day, 2), "part1.txt");
-        const test2_path = path.resolve(__dirname, String(year), zeroPad(day, 2), "part2.txt");
+        const test1_path = inputPath(year, day);
+        const test2_path = fs.existsSync(inputPath(year, day, 2)) ? inputPath(year, day, 2) : test1_path;
 
         const rsp = {};
 
@@ -123,6 +123,13 @@ function execute(year, day) {
     }
 }
 
+// Inputs are shared by every language at <repo>/inputs/YYYY/DD.txt.
+// Part 2 uses DD.p2.txt when its example differs from part 1's.
+function inputPath(year, day, part = 1) {
+    const suffix = part === 2 ? ".p2" : "";
+    return path.resolve(__dirname, "..", "inputs", String(year), `${zeroPad(day, 2)}${suffix}.txt`);
+}
+
 // Generate the day workspace
 function generateDay(year, day) {
     console.log(colorText("yellow", `Generating day ${day} for year ${year}`));
@@ -139,8 +146,7 @@ function generateDay(year, day) {
     }
 
     const solutionPath = path.resolve(__dirname, String(year), zeroPad(day, 2), "solution.js");
-    const test1Path = path.resolve(__dirname, String(year), zeroPad(day, 2), "part1.txt");
-    const test2Path = path.resolve(__dirname, String(year), zeroPad(day, 2), "part2.txt");
+    const inputFilePath = inputPath(year, day);
 
     if (!fs.existsSync(solutionPath)) {
         fs.writeFileSync(
@@ -158,11 +164,9 @@ function generateDay(year, day) {
         );
     }
 
-    if (!fs.existsSync(test1Path)) {
-        fs.writeFileSync(test1Path, "");
-    }
-
-    if (!fs.existsSync(test2Path)) {
-        fs.writeFileSync(test2Path, "");
+    // Shared input file (add DD.p2.txt by hand if part 2's example differs)
+    fs.mkdirSync(path.dirname(inputFilePath), {recursive: true});
+    if (!fs.existsSync(inputFilePath)) {
+        fs.writeFileSync(inputFilePath, "");
     }
 }

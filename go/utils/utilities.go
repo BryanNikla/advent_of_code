@@ -14,70 +14,28 @@ func GetLines(input string) []string {
 	return strings.Split(strings.ReplaceAll(input, "\r\n", "\n"), "\n")
 }
 
-type ColorCycle struct {
-	Color string
-}
-
-func NewColorCycle() *ColorCycle {
-	return &ColorCycle{Color: "green"}
-}
-
-func (c *ColorCycle) NextColor() string {
-	switch c.Color {
-	case "green":
-		c.Color = "red"
-	case "red":
-		c.Color = "yellow"
-	case "yellow":
-		c.Color = "blue"
-	case "blue":
-		c.Color = "magenta"
-	case "magenta":
-		c.Color = "cyan"
-	case "cyan":
-		c.Color = "white"
-	case "white":
-		fallthrough
-	default:
-		c.Color = "green"
-	}
-	return c.Color
-}
-
 // colorsEnabled - Only emit ANSI color codes when writing to a terminal and NO_COLOR (https://no-color.org) isn't set
 var colorsEnabled = term.IsTerminal(int(os.Stdout.Fd())) && os.Getenv("NO_COLOR") == ""
 
+var ansiColors = map[string]string{
+	"red":     "\033[31m",
+	"green":   "\033[32m",
+	"yellow":  "\033[33m",
+	"blue":    "\033[34m",
+	"magenta": "\033[35m",
+	"cyan":    "\033[36m",
+	"white":   "\033[97m",
+	"gray":    "\033[90m",
+}
+
+// ColorText - Wrap text in an ANSI color (see ansiColors). Unknown colors, or output that isn't a terminal, get plain text.
 func ColorText[V any](color string, text V) string {
 	asString := fmt.Sprintf("%v", text)
-	if !colorsEnabled {
+	code, ok := ansiColors[color]
+	if !colorsEnabled || !ok {
 		return asString
 	}
-	var Reset = "\033[0m"
-	var Red = "\033[31m"
-	var Green = "\033[32m"
-	var Yellow = "\033[33m"
-	var Blue = "\033[34m"
-	var Magenta = "\033[35m"
-	var Cyan = "\033[36m"
-	var White = "\033[97m"
-	switch color {
-	case "red":
-		return Red + asString + Reset
-	case "green":
-		return Green + asString + Reset
-	case "yellow":
-		return Yellow + asString + Reset
-	case "blue":
-		return Blue + asString + Reset
-	case "magenta":
-		return Magenta + asString + Reset
-	case "cyan":
-		return Cyan + asString + Reset
-	case "white":
-		return White + asString + Reset
-	default:
-		return asString
-	}
+	return code + asString + "\033[0m"
 }
 
 func ConsoleSize() (int, int) {
