@@ -10,13 +10,10 @@ import (
 )
 
 func init() {
-	registry.RegisterSolution(2023, 2, func() utils.Solution {
-		input1, input2 := utils.GetInput(2023, 2)
-		return utils.Solution{
-			Day:   2,
-			Test1: day2part1(input1) == 8,
-			Test2: day2part2(input2) == 2286,
-		}
+	registry.Register(registry.Day{
+		Year: 2023, Day: 2,
+		Part1: registry.Expect(day2part1, 8),
+		Part2: registry.Expect(day2part2, 2286),
 	})
 }
 

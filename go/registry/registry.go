@@ -1,22 +1,60 @@
 package registry
 
 import (
+	"errors"
 	"fmt"
 	"maps"
+	"os"
 	"slices"
-
-	"advent_of_code/utils"
+	"time"
 )
 
-type SolutionRegistry map[int]map[int]func() utils.Solution
+type Day struct {
+	Year  int
+	Day   int
+	Part1 Part
+	Part2 Part
+}
+
+// Part - A part's solver paired with the answer it expects for the committed input. Build one with Expect.
+type Part struct {
+	solve func(input string) (answer any, correct bool)
+	want  any
+}
+
+// Expect - Pair a part's solver with its expected answer, example: registry.Expect(day1part1, 3)
+func Expect[T comparable](solve func(input string) T, want T) Part {
+	return Part{
+		solve: func(input string) (any, bool) {
+			answer := solve(input)
+			return answer, answer == want
+		},
+		want: want,
+	}
+}
+
+type Result struct {
+	Solved   bool
+	Answer   any
+	Want     any
+	Correct  bool
+	Err      error
+	Duration time.Duration
+}
+
+type SolutionRegistry map[int]map[int]Day
 
 var Registry = make(SolutionRegistry)
 
-func RegisterSolution(year int, day int, solution func() utils.Solution) {
-	if _, exists := Registry[year]; !exists {
-		Registry[year] = make(map[int]func() utils.Solution)
+// Register - Add a day's solutions. Call it from the day file's init().
+func Register(d Day) {
+	if Registry[d.Year] == nil {
+		Registry[d.Year] = make(map[int]Day)
 	}
-	Registry[year][day] = solution
+	if _, exists := Registry[d.Year][d.Day]; exists {
+		panic(fmt.Sprintf("%d day %d is registered twice", d.Year, d.Day))
+	}
+	Registry[d.Year][d.Day] = d
 }
 
 // Years - All years with at least one registered solution, sorted ascending.
@@ -29,15 +67,48 @@ func (r SolutionRegistry) Days(year int) []int {
 	return slices.Sorted(maps.Keys(r[year]))
 }
 
-func (r SolutionRegistry) Run(year int, day int) (solution utils.Solution, err error) {
-	solver, ok := r[year][day]
+func (r SolutionRegistry) Run(year int, day int) ([2]Result, error) {
+	d, ok := r[year][day]
 	if !ok {
-		return utils.Solution{}, fmt.Errorf("no solution registered for %d day %d", year, day)
+		return [2]Result{}, fmt.Errorf("no solution registered for %d day %d", year, day)
 	}
+	return [2]Result{
+		runPart(d.Part1, year, day, 1),
+		runPart(d.Part2, year, day, 2),
+	}, nil
+}
+
+func runPart(p Part, year int, day int, part int) (result Result) {
+	if p.solve == nil {
+		return Result{}
+	}
+	result = Result{Solved: true, Want: p.want}
+
+	input, err := readInput(year, day, part)
+	if err != nil {
+		result.Err = err
+		return result
+	}
+
+	start := time.Now()
 	defer func() {
+		result.Duration = time.Since(start)
 		if recovered := recover(); recovered != nil {
-			err = fmt.Errorf("%v", recovered)
+			result.Err = fmt.Errorf("panic: %v", recovered)
 		}
 	}()
-	return solver(), nil
+	result.Answer, result.Correct = p.solve(input)
+	return result
+}
+
+func readInput(year int, day int, part int) (string, error) {
+	path := fmt.Sprintf("inputs/y%d-d%d-p%d.txt", year, day, part)
+	b, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return "", fmt.Errorf("missing input file %s", path)
+	}
+	if err != nil {
+		return "", fmt.Errorf("could not read input file %s: %w", path, err)
+	}
+	return string(b), nil
 }

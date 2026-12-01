@@ -10,23 +10,6 @@ import (
 	"golang.org/x/term"
 )
 
-func GetFileContent(path string) string {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			panic(fmt.Sprintf("missing input file %s", path))
-		}
-		panic(fmt.Sprintf("could not read input file %s: %v", path, err))
-	}
-	return string(b)
-}
-
-func GetInput(year int, day int) (string, string) {
-	var p1 = fmt.Sprintf("inputs/y%d-d%d-p1.txt", year, day) // Part 1
-	var p2 = fmt.Sprintf("inputs/y%d-d%d-p2.txt", year, day) // Part 2
-	return GetFileContent(p1), GetFileContent(p2)
-}
-
 func GetLines(input string) []string {
 	return strings.Split(strings.ReplaceAll(input, "\r\n", "\n"), "\n")
 }

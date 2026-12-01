@@ -10,13 +10,10 @@ import (
 )
 
 func init() {
-	registry.RegisterSolution(2025, 9, func() utils.Solution {
-		input1, input2 := utils.GetInput(2025, 9)
-		return utils.Solution{
-			Day:   9,
-			Test1: day9part1(input1) == 50,
-			Test2: day9part2(input2) == 24,
-		}
+	registry.Register(registry.Day{
+		Year: 2025, Day: 9,
+		Part1: registry.Expect(day9part1, 50),
+		Part2: registry.Expect(day9part2, 24),
 	})
 }
 
@@ -246,9 +243,10 @@ func doSegmentsProperlyIntersect(p1, q1, p2, q2 utils.Coordinates) bool {
 
 // orientation finds the ordered triplet orientation of (p, q, r).
 // Returns:
-//   0 -> Collinear
-//   1 -> Clockwise
-//   2 -> Counterclockwise
+//
+//	0 -> Collinear
+//	1 -> Clockwise
+//	2 -> Counterclockwise
 func orientation(p, q, r utils.Coordinates) int {
 	val := (q.Y-p.Y)*(r.X-q.X) - (q.X-p.X)*(r.Y-q.Y)
 

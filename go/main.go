@@ -90,10 +90,12 @@ func solve(day int, year int) {
 			fmt.Sprintf("Day %d", d),
 			fmt.Sprintf("https://adventofcode.com/%d/day/%d", year, d),
 		}
-		if solution, err := registry.Registry.Run(year, d); err != nil {
-			lines = append(lines, fmt.Sprintf("💥 Panicked: %v", err))
-		} else {
-			lines = append(lines, formatSolutionOutcome(solution, 1), formatSolutionOutcome(solution, 2))
+		results, err := registry.Registry.Run(year, d)
+		if err != nil {
+			lines = append(lines, err.Error())
+		}
+		for i, result := range results {
+			lines = append(lines, formatPartOutcome(i+1, result))
 		}
 		printContents(colorCycle.NextColor(), lines)
 	}
@@ -122,20 +124,24 @@ func joinInts(nums []int) string {
 	return strings.Join(parts, ", ")
 }
 
-func formatSolutionOutcome(solution utils.Solution, part int) string {
-	success := (part == 1 && solution.Test1) || (part == 2 && solution.Test2)
-	icons := map[bool]string{true: "✅", false: "❌"}
-	return fmt.Sprintf("Part %d: %v", part, icons[success])
+func formatPartOutcome(part int, result registry.Result) string {
+	switch {
+	case !result.Solved:
+		return fmt.Sprintf("Part %d: — not solved yet", part)
+	case result.Err != nil:
+		return fmt.Sprintf("Part %d: 💥 %v", part, result.Err)
+	case result.Correct:
+		return fmt.Sprintf("Part %d: ✅", part)
+	default:
+		return fmt.Sprintf("Part %d: ❌", part)
+	}
 }
 
 func printHolidayHr() {
 	_, width := utils.ConsoleSize()
-	dashes := width - 5
-	if dashes > 80 {
-		dashes = 80
-	}
+	dashes := min(width-5, 80)
 	var sb strings.Builder
-	for i := 0; i < dashes; i++ {
+	for i := range dashes {
 		if i%2 == 0 {
 			sb.WriteString(utils.ColorText("red", "-"))
 		} else {
