@@ -37,7 +37,7 @@ The runner finds `inputs/` by searching upward from the current directory, so it
 
 ## Adding a Day
 
-Create `solutions/yearYYYY/dayN.go` and register it from `init()`:
+Create `solutions/yearYYYY/dayN.go`, put the example in `inputs/YYYY/DD.txt` at the repo root, and register each part with its expected answer from `init()`:
 
 ```go
 func init() {
@@ -50,3 +50,14 @@ func init() {
 ```
 
 Leave a part out until it's solved. A new year also needs its package imported in `main.go`.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `main.go` | Flags, prompts, and the year package imports |
+| `internal/runner` | Runs solutions and prints the results table |
+| `internal/console` | Colors, terminal width, and the holiday divider |
+| `registry` | `Register`/`Expect`, input loading, and running each part |
+| `solutions/yearYYYY` | One file per day |
+| `utils` | Shared puzzle helpers (grids, ranges, math, DSU, ...) |

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"advent_of_code/internal/console"
 )
 
 type Coordinates struct {
@@ -43,7 +45,7 @@ func VisualizeMatrix[V any, M ~[][]V](matrix M, colored []Coordinates) {
 		for xx, element := range row {
 			c := Coordinates{X: xx, Y: yy}
 			if slices.Contains(colored, c) {
-				fmt.Print(ColorText("red", element))
+				fmt.Print(console.Color("red", element))
 			} else {
 				fmt.Print(element)
 			}

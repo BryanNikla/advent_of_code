@@ -2,48 +2,12 @@ package utils
 
 import (
 	"errors"
-	"fmt"
-	"os"
 	"strconv"
 	"strings"
-
-	"golang.org/x/term"
 )
 
 func GetLines(input string) []string {
 	return strings.Split(strings.ReplaceAll(input, "\r\n", "\n"), "\n")
-}
-
-// colorsEnabled - Only emit ANSI color codes when writing to a terminal and NO_COLOR (https://no-color.org) isn't set
-var colorsEnabled = term.IsTerminal(int(os.Stdout.Fd())) && os.Getenv("NO_COLOR") == ""
-
-var ansiColors = map[string]string{
-	"red":     "\033[31m",
-	"green":   "\033[32m",
-	"yellow":  "\033[33m",
-	"blue":    "\033[34m",
-	"magenta": "\033[35m",
-	"cyan":    "\033[36m",
-	"white":   "\033[97m",
-	"gray":    "\033[90m",
-}
-
-// ColorText - Wrap text in an ANSI color (see ansiColors). Unknown colors, or output that isn't a terminal, get plain text.
-func ColorText[V any](color string, text V) string {
-	asString := fmt.Sprintf("%v", text)
-	code, ok := ansiColors[color]
-	if !colorsEnabled || !ok {
-		return asString
-	}
-	return code + asString + "\033[0m"
-}
-
-func ConsoleSize() (int, int) {
-	width, height, err := term.GetSize(int(os.Stdout.Fd()))
-	if err != nil {
-		return 24, 80 // Falls back to 24x80 when stdout isn't a terminal (piped, redirected, CI)
-	}
-	return height, width
 }
 
 // Forever - Loop forever until a max iteration count is reached
