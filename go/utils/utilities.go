@@ -3,8 +3,6 @@ package utils
 import (
 	"errors"
 	"fmt"
-	"io"
-	"log"
 	"os"
 	"strconv"
 	"strings"
@@ -13,8 +11,13 @@ import (
 )
 
 func GetFileContent(path string) string {
-	file, _ := os.Open(path)
-	b, _ := io.ReadAll(file)
+	b, err := os.ReadFile(path)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			panic(fmt.Sprintf("missing input file %s", path))
+		}
+		panic(fmt.Sprintf("could not read input file %s: %v", path, err))
+	}
 	return string(b)
 }
 
@@ -58,8 +61,14 @@ func (c *ColorCycle) NextColor() string {
 	return c.Color
 }
 
+// colorsEnabled - Only emit ANSI color codes when writing to a terminal and NO_COLOR (https://no-color.org) isn't set
+var colorsEnabled = term.IsTerminal(int(os.Stdout.Fd())) && os.Getenv("NO_COLOR") == ""
+
 func ColorText[V any](color string, text V) string {
 	asString := fmt.Sprintf("%v", text)
+	if !colorsEnabled {
+		return asString
+	}
 	var Reset = "\033[0m"
 	var Red = "\033[31m"
 	var Green = "\033[32m"
@@ -89,13 +98,10 @@ func ColorText[V any](color string, text V) string {
 }
 
 func ConsoleSize() (int, int) {
-	// fd 1 is usually Stdout
 	width, height, err := term.GetSize(int(os.Stdout.Fd()))
 	if err != nil {
-		log.Fatal(err)
+		return 24, 80 // Falls back to 24x80 when stdout isn't a terminal (piped, redirected, CI)
 	}
-
-	// Your original function returned (height, width)
 	return height, width
 }
 

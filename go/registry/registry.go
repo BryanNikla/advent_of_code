@@ -1,7 +1,9 @@
 package registry
 
 import (
-	"sort"
+	"fmt"
+	"maps"
+	"slices"
 
 	"advent_of_code/utils"
 )
@@ -17,31 +19,25 @@ func RegisterSolution(year int, day int, solution func() utils.Solution) {
 	Registry[year][day] = solution
 }
 
-func (r SolutionRegistry) GetSolutions(year int, day int) []utils.Solution {
-	daysMap, ok := r[year]
+// Years - All years with at least one registered solution, sorted ascending.
+func (r SolutionRegistry) Years() []int {
+	return slices.Sorted(maps.Keys(r))
+}
+
+// Days - All registered days for a year, sorted ascending.
+func (r SolutionRegistry) Days(year int) []int {
+	return slices.Sorted(maps.Keys(r[year]))
+}
+
+func (r SolutionRegistry) Run(year int, day int) (solution utils.Solution, err error) {
+	solver, ok := r[year][day]
 	if !ok {
-		return nil
+		return utils.Solution{}, fmt.Errorf("no solution registered for %d day %d", year, day)
 	}
-
-	////////////////////////////////////////////
-	// specific day
-	if day > 0 {
-		if solver, ok := daysMap[day]; ok {
-			return []utils.Solution{solver()}
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			err = fmt.Errorf("%v", recovered)
 		}
-		return nil
-	}
-
-	////////////////////////////////////////////
-	// All days for the year
-	var solutions []utils.Solution
-	var days []int
-	for d := range daysMap {
-		days = append(days, d)
-	}
-	sort.Ints(days)
-	for _, d := range days {
-		solutions = append(solutions, daysMap[d]())
-	}
-	return solutions
+	}()
+	return solver(), nil
 }

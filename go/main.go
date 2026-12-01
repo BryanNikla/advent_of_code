@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -77,15 +78,48 @@ func userInput(day *int, year *int) {
 }
 
 func solve(day int, year int) {
-	colorCycle := utils.NewColorCycle()
-	for _, solution := range registry.Registry.GetSolutions(year, day) {
-		printContents(colorCycle.NextColor(), []string{
-			fmt.Sprintf("Day %d", solution.Day),
-			fmt.Sprintf("https://adventofcode.com/%d/day/%d", year, solution.Day),
-			formatSolutionOutcome(solution, 1),
-			formatSolutionOutcome(solution, 2),
-		})
+	days, err := daysToRun(year, day)
+	if err != nil {
+		printIssue(err.Error())
+		os.Exit(1)
 	}
+
+	colorCycle := utils.NewColorCycle()
+	for _, d := range days {
+		lines := []string{
+			fmt.Sprintf("Day %d", d),
+			fmt.Sprintf("https://adventofcode.com/%d/day/%d", year, d),
+		}
+		if solution, err := registry.Registry.Run(year, d); err != nil {
+			lines = append(lines, fmt.Sprintf("💥 Panicked: %v", err))
+		} else {
+			lines = append(lines, formatSolutionOutcome(solution, 1), formatSolutionOutcome(solution, 2))
+		}
+		printContents(colorCycle.NextColor(), lines)
+	}
+}
+
+// daysToRun - Resolve the requested year/day (day 0 = all) to registered days, or explain what's available
+func daysToRun(year int, day int) ([]int, error) {
+	days := registry.Registry.Days(year)
+	if len(days) == 0 {
+		return nil, fmt.Errorf("no solutions for %d. Available years: %s", year, joinInts(registry.Registry.Years()))
+	}
+	if day == 0 {
+		return days, nil
+	}
+	if !slices.Contains(days, day) {
+		return nil, fmt.Errorf("no solution for %d day %d. Available days: %s", year, day, joinInts(days))
+	}
+	return []int{day}, nil
+}
+
+func joinInts(nums []int) string {
+	parts := make([]string, len(nums))
+	for i, n := range nums {
+		parts[i] = strconv.Itoa(n)
+	}
+	return strings.Join(parts, ", ")
 }
 
 func formatSolutionOutcome(solution utils.Solution, part int) string {
