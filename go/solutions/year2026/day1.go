@@ -1,11 +1,12 @@
 package year2026
 
 import (
-	"advent_of_code/registry"
-	"advent_of_code/utils"
 	"cmp"
 	"slices"
 	"strconv"
+
+	"advent_of_code/registry"
+	"advent_of_code/utils"
 )
 
 func init() {
@@ -19,39 +20,39 @@ func init() {
 	})
 }
 
-func getInOccurenceMap[T comparable](occurences map[T]int, x int, getLeast bool) []T {
+func getInOccurrenceMap[T comparable](occurrences map[T]int, x int, getLeast bool) []T {
 	// Extract the keys from the occurrence map.
-	keys := make([]T, 0, len(occurences))
-	for k := range occurences {
+	keys := make([]T, 0, len(occurrences))
+	for k := range occurrences {
 		keys = append(keys, k)
 	}
 	// Sort the keys based on their occurrence frequency.
 	slices.SortFunc(keys, func(a, b T) int {
 		if getLeast {
-			return cmp.Compare(occurences[a], occurences[b])
+			return cmp.Compare(occurrences[a], occurrences[b])
 		}
-		return cmp.Compare(occurences[b], occurences[a])
+		return cmp.Compare(occurrences[b], occurrences[a])
 	})
 	// Return the top X elements based on their occurrence frequency.
 	return slices.Clone(keys[:x])
 }
 
 func day1part1(input string) int {
-	var occurences = make(map[int]int)
+	var occurrences = make(map[int]int)
 	for _, s := range utils.GetLines(input) {
 		n, _ := strconv.Atoi(s)
-		occurences[n]++
+		occurrences[n]++
 	}
-	top3 := getInOccurenceMap(occurences, 3, false)
+	top3 := getInOccurrenceMap(occurrences, 3, false)
 	return utils.Multiply(top3...)
 }
 
 func day1part2(input string) int {
-	var occurences = make(map[int]int)
+	var occurrences = make(map[int]int)
 	for _, s := range utils.GetLines(input) {
 		n, _ := strconv.Atoi(s)
-		occurences[n]++
+		occurrences[n]++
 	}
-	least3 := getInOccurenceMap(occurences, 3, true)
+	least3 := getInOccurrenceMap(occurrences, 3, true)
 	return utils.Multiply(least3...)
 }
