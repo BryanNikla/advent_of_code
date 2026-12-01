@@ -3,6 +3,8 @@ package year2026
 import (
 	"advent_of_code/registry"
 	"advent_of_code/utils"
+	"cmp"
+	"slices"
 	"strconv"
 )
 
@@ -17,44 +19,21 @@ func init() {
 	})
 }
 
-func getOccurenceMap[T comparable](elements []T) map[T]int {
-	occurences := make(map[T]int)
-	for _, elem := range elements {
-		occurences[elem]++
+func getInOccurenceMap[T comparable](occurences map[T]int, x int, getLeast bool) []T {
+	// Extract the keys from the occurrence map.
+	keys := make([]T, 0, len(occurences))
+	for k := range occurences {
+		keys = append(keys, k)
 	}
-	return occurences
-}
-
-func getInOccurenceMap[T comparable](occurences map[T]int, count int, getLeast bool) []T {
-	// Make a return slice of the elements to be returned, sized for count.
-	s := make([]T, count)
-
-	for i := range s {
-		currCount := 0
-		var currElem T
-
-		// Find the min/max element
-		for elem, count := range occurences {
-			if getLeast { // Get the LEAST frequent occurence
-				if currCount == 0 || count < currCount {
-					currCount = count
-					currElem = elem
-				}
-			} else { // Get the MOST frequent occurence
-				if count > currCount {
-					currCount = count
-					currElem = elem
-				}
-			}
+	// Sort the keys based on their occurrence frequency.
+	slices.SortFunc(keys, func(a, b T) int {
+		if getLeast {
+			return cmp.Compare(occurences[a], occurences[b])
 		}
-
-		// Assign the found element to the return slice.
-		s[i] = currElem
-
-		// Remove the found element from the occurences map to avoid finding it again.
-		delete(occurences, currElem)
-	}
-	return s
+		return cmp.Compare(occurences[b], occurences[a])
+	})
+	// Return the top X elements based on their occurrence frequency.
+	return slices.Clone(keys[:x])
 }
 
 func day1part1(input string) int {
