@@ -37,19 +37,26 @@ The runner finds `inputs/` by searching upward from the current directory, so it
 
 ## Adding a Day
 
-Create `solutions/yearYYYY/dayN.go`, put the example in `inputs/YYYY/DD.txt` at the repo root, and register each part with its expected answer from `init()`:
+Each day is its own package, so names only need to be unique within that day (`part1`, `part2`, `parse`, ...).
+
+1. Create `solutions/yearYYYY/dayDD/dayDD.go` with `package dayDD`.
+2. Add `_ "advent_of_code/solutions/yearYYYY/dayDD"` to `solutions/yearYYYY/days.go`. A day missing from there won't show up in the output.
+3. Put the example in `inputs/YYYY/DD.txt` at the repo root.
+4. Register each part with its expected answer from `init()`:
 
 ```go
+package day02
+
 func init() {
 	registry.Register(registry.Day{
 		Year: 2026, Day: 2,
-		Part1: registry.Expect(day2part1, 123),
-		Part2: registry.Expect(day2part2, 456),
+		Part1: registry.Expect(part1, 123),
+		Part2: registry.Expect(part2, 456),
 	})
 }
 ```
 
-Leave a part out until it's solved. A new year also needs its package imported in `main.go`.
+Leave a part out until it's solved. A new year also needs a `days.go` and its package imported in `main.go`.
 
 ## Layout
 
@@ -59,5 +66,6 @@ Leave a part out until it's solved. A new year also needs its package imported i
 | `internal/runner` | Runs solutions and prints the results table |
 | `internal/console` | Colors, terminal width, and the holiday divider |
 | `registry` | `Register`/`Expect`, input loading, and running each part |
-| `solutions/yearYYYY` | One file per day |
+| `solutions/yearYYYY/days.go` | Imports each day so it registers itself |
+| `solutions/yearYYYY/dayDD` | One package per day |
 | `utils` | Shared puzzle helpers (grids, ranges, math, DSU, ...) |

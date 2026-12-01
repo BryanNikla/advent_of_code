@@ -24,7 +24,7 @@ type Part struct {
 	want  any
 }
 
-// Expect - Pair a part's solver with its expected answer, example: registry.Expect(day1part1, 3)
+// Expect - Pair a part's solver with its expected answer, example: registry.Expect(part1, 3)
 func Expect[T comparable](solve func(input string) T, want T) Part {
 	return Part{
 		solve: func(input string) (any, bool) {
