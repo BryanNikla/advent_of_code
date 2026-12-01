@@ -25,7 +25,7 @@ func GetInput(year int, day int) (string, string) {
 }
 
 func GetLines(input string) []string {
-	return strings.Split(input, "\n")
+	return strings.Split(strings.ReplaceAll(input, "\r\n", "\n"), "\n")
 }
 
 type ColorCycle struct {
