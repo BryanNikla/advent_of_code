@@ -55,6 +55,13 @@ func VisualizeMatrix[V any, M ~[][]V](matrix M, colored []Coordinates) {
 	fmt.Print("\n")
 }
 
+func MatrixDimensions[V any, M ~[][]V](matrix M) (width int, height int) {
+	if len(matrix) == 0 {
+		return 0, 0
+	}
+	return len(matrix[0]), len(matrix)
+}
+
 func CloneMatrix[V any, M ~[][]V](matrix M) M {
 	newMatrix := make([][]V, len(matrix))
 	for i := range matrix {
@@ -131,8 +138,8 @@ func GetValueAtCords[V any, M ~[][]V](matrix M, cords Coordinates) V {
 // LinesToCharacterMatrix - Return a matrix of individual string characters from a slice of strings (lines)
 func LinesToCharacterMatrix(lines []string) [][]string {
 	var matrix [][]string
-	for i := len(lines) - 1; i >= 0; i-- {
-		matrix = append(matrix, strings.Split(lines[i], ""))
+	for _, line := range slices.Backward(lines) {
+		matrix = append(matrix, strings.Split(line, ""))
 	}
 
 	return matrix
@@ -140,8 +147,8 @@ func LinesToCharacterMatrix(lines []string) [][]string {
 
 func LinesToByteMatrix(lines []string) [][]byte {
 	var matrix [][]byte
-	for i := len(lines) - 1; i >= 0; i-- {
-		matrix = append(matrix, []byte(lines[i]))
+	for _, line := range slices.Backward(lines) {
+		matrix = append(matrix, []byte(line))
 	}
 
 	return matrix

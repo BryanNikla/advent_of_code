@@ -21,43 +21,75 @@ func isTree(m [][]byte, x, y int) bool {
 }
 
 // part1 - Count the number of squares that can be formed by trees in the matrix, strictly aligned with the matrix axes.
-//
-//	A square is defined by its four corners being trees, and its sides being parallel to the matrix axes.
 func part1(input string) int {
-	matrix := utils.LinesToByteMatrix(utils.GetLines(input))
+	m := utils.LinesToByteMatrix(utils.GetLines(input))
+	w, h := utils.MatrixDimensions(m)
 	count := 0
-
-	w := len(matrix[0])
-	h := len(matrix)
 
 	// Treat every TREE as the top-left corner of a possible square.
 	// Scan right along its row for a top-right TREE; d (side length) is then fixed. The bottom corners must be d rows down
 
-	for y := range h {
-		for x := range w {
-			if !isTree(matrix, x, y) {
-				continue
+	utils.EachMatrix(m, func(value byte, cords utils.Coordinates, _ [][]byte) {
+		if !isTree(m, cords.X, cords.Y) {
+			return
+		}
+		for x2 := cords.X + 1; x2 < w; x2++ {
+			sideLength := x2 - cords.X
+			if cords.Y+sideLength >= h {
+				break // anything wider would also run off the bottom
 			}
-			for x2 := x + 1; x2 < w; x2++ {
-				sideLength := x2 - x
-				if y+sideLength >= h {
-					break // anything wider would also run off the bottom
-				}
-				if isTree(matrix, x2, y) && isTree(matrix, x, y+sideLength) && isTree(matrix, x2, y+sideLength) {
-					count++
-				}
+			right := isTree(m, x2, cords.Y)
+			bottomRight := isTree(m, x2, cords.Y+sideLength)
+			bottomLeft := isTree(m, cords.X, cords.Y+sideLength)
+			if right && bottomRight && bottomLeft {
+				count++
 			}
 		}
-	}
+	})
 
 	return count
 }
 
 // part2 - Count the number of squares that can be formed by trees in the matrix, accepting of rotations of the square.
 func part2(input string) int {
-	_ = utils.LinesToByteMatrix(utils.GetLines(input))
+	m := utils.LinesToByteMatrix(utils.GetLines(input))
 	count := 0
 
-	// TODO: Solve
-	return count
+	// ALL tree positions
+	var trees []utils.Coordinates
+	utils.EachMatrix(m, func(value byte, c utils.Coordinates, _ [][]byte) {
+		if value == TREE {
+			trees = append(trees, c)
+		}
+	})
+
+	// For every PAIR of trees (A, B) assume they are two corners of a square forming one side.
+	// Then determine where the other two trees would be, then check if they are trees.
+	for _, A := range trees {
+		for _, B := range trees {
+			if A == B {
+				continue // Skip if same tree
+			}
+
+			// NOT a position -- Difference between the two trees
+			step := utils.Coordinates{
+				X: B.X - A.X,
+				Y: B.Y - A.Y,
+			}
+
+			// NOT a position -- step from above but rotated 90 degrees
+			acrossStep := utils.Coordinates{X: -step.Y, Y: step.X}
+
+			// Positions other trees would be
+			C := utils.Coordinates{X: B.X + acrossStep.X, Y: B.Y + acrossStep.Y}
+			D := utils.Coordinates{X: A.X + acrossStep.X, Y: A.Y + acrossStep.Y}
+
+			if isTree(m, C.X, C.Y) && isTree(m, D.X, D.Y) {
+				count++
+			}
+		}
+	}
+
+	// NOTE: Each square would be found 4 times. Divide by 4 to get distinct squares.
+	return count / 4
 }
