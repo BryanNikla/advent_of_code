@@ -16,8 +16,8 @@ func init() {
 const TREE = '#'
 
 // isTree - Check if the given coordinates of a given matrix have a TREE
-func isTree(m [][]byte, x, y int) bool {
-	return utils.GetValueAtCords(m, utils.Coordinates{X: x, Y: y}) == TREE
+func isTree(m [][]byte, c utils.Coordinates) bool {
+	return utils.GetValueAtCords(m, c) == TREE
 }
 
 // part1 - Count the number of squares that can be formed by trees in the matrix, strictly aligned with the matrix axes.
@@ -26,22 +26,24 @@ func part1(input string) int {
 	w, h := utils.MatrixDimensions(m)
 	count := 0
 
-	// Treat every TREE as the top-left corner of a possible square.
+	// Treat every TREE (A) as the top-left corner of a possible square.
 	// Scan right along its row for a top-right TREE; d (side length) is then fixed. The bottom corners must be d rows down
-
-	utils.EachMatrix(m, func(value byte, cords utils.Coordinates, _ [][]byte) {
-		if !isTree(m, cords.X, cords.Y) {
+	utils.EachMatrix(m, func(value byte, A utils.Coordinates, _ [][]byte) {
+		if value != TREE {
 			return
 		}
-		for x2 := cords.X + 1; x2 < w; x2++ {
-			sideLength := x2 - cords.X
-			if cords.Y+sideLength >= h {
-				break // anything wider would also run off the bottom
+		for sideLength := 1; ; sideLength++ {
+			tooWide := A.X+sideLength >= w
+			tooTall := A.Y+sideLength >= h
+			if tooWide || tooTall {
+				break // anything larger would also run off the matrix grid
 			}
-			right := isTree(m, x2, cords.Y)
-			bottomRight := isTree(m, x2, cords.Y+sideLength)
-			bottomLeft := isTree(m, cords.X, cords.Y+sideLength)
-			if right && bottomRight && bottomLeft {
+
+			B := A.MoveEast(sideLength)
+			C := B.MoveNorth(sideLength)
+			D := A.MoveNorth(sideLength)
+
+			if isTree(m, B) && isTree(m, C) && isTree(m, D) {
 				count++
 			}
 		}
@@ -84,7 +86,7 @@ func part2(input string) int {
 			C := utils.Coordinates{X: B.X + acrossStep.X, Y: B.Y + acrossStep.Y}
 			D := utils.Coordinates{X: A.X + acrossStep.X, Y: A.Y + acrossStep.Y}
 
-			if isTree(m, C.X, C.Y) && isTree(m, D.X, D.Y) {
+			if isTree(m, C) && isTree(m, D) {
 				count++
 			}
 		}
