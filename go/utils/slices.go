@@ -9,14 +9,14 @@ func MiddleItem[V any](slice []V) V {
 // Reduce - Reducer for Slices. Initial value is always default empty for value type
 func Reduce[T any, V any](slice []T, reducer func(accumulated V, currentValue T, currentIndex int) V) V {
 	var value V
-	for i := 0; i < len(slice); i++ {
+	for i := range slice {
 		value = reducer(value, slice[i], i)
 	}
 	return value
 }
 
 // ForEach - Iterates over each element in the slice, executing the callback function for each element
-// Basically mimics Javascript's Array.forEach() method
+// Basically mimics JavaScript's Array.forEach() method
 func ForEach[T any](slice []T, callback func(T, int)) {
 	for i, element := range slice {
 		callback(element, i)
@@ -24,7 +24,7 @@ func ForEach[T any](slice []T, callback func(T, int)) {
 }
 
 // Every - Returns true if all elements in the slice satisfy the predicate, and false otherwise
-// Basically mimics Javascript's Array.every() method
+// Basically mimics JavaScript's Array.every() method
 func Every[T any](slice []T, predicate func(T, int) bool) bool {
 	for i, element := range slice {
 		if !predicate(element, i) {
@@ -34,8 +34,18 @@ func Every[T any](slice []T, predicate func(T, int) bool) bool {
 	return true
 }
 
+// Map - Transforms each element in a slice into a new slice using the callback function
+// Basically mimics JavaScript's Array.map() method
+func Map[T any, V any](slice []T, callback func(T, int) V) []V {
+	result := make([]V, len(slice))
+	for i, item := range slice {
+		result[i] = callback(item, i)
+	}
+	return result
+}
+
 // SumValuesInSlice - Sums all numeric values in a slice and returns the total
-func SumValuesInSlice[V int | int8 | int16 | int32 | int64 | float32 | float64, S []V](slice S) V {
+func SumValuesInSlice[V Number, S []V](slice S) V {
 	var sum V
 	for _, value := range slice {
 		sum += value
@@ -57,7 +67,7 @@ func ReplaceValues[V string | int](slice []V, old V, new V) []V {
 func FindFirstSpanWithLength[V string | int](slice []V, target V, length int) (int, int) {
 	var startIndex int
 	var count int
-	for i := 0; i < len(slice); i++ {
+	for i := range slice {
 		if slice[i] == target {
 			if count == 0 {
 				startIndex = i
@@ -84,4 +94,13 @@ func Last[V any](slice []V) (int, V) {
 	}
 	idx := len(slice) - 1
 	return idx, slice[idx]
+}
+
+// SumBy - Sums the numeric values returned by the selector function for each element in the slice
+func SumBy[T any, V Number](slice []T, selector func(T) V) V {
+	values := make([]V, len(slice))
+	for i, item := range slice {
+		values[i] = selector(item)
+	}
+	return Add(values...)
 }

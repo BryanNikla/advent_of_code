@@ -67,11 +67,9 @@ func validInstructions(barcode string) string {
 // part1 - Sum the valid instructions for each barcode individually
 func part1(input string) int {
 	barcodes := utils.GetLines(input)
-	count := 0
-	for _, barcode := range barcodes {
-		count += len(validInstructions(barcode))
-	}
-	return count
+	return utils.SumBy(barcodes, func(barcode string) int {
+		return len(validInstructions(barcode))
+	})
 }
 
 // part2 - Sum the valid instructions for all barcodes combined into a single long barcode
