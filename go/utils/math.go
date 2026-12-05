@@ -41,3 +41,14 @@ func Add[T Number](nums ...T) T {
 	}
 	return total
 }
+
+// SumMapKeys calculates the sum of all keys in the given map.
+// N is the type of the keys (must satisfy the Number constraint).
+// V is the type of the values (can be any type) -- Not used in the calculation
+func SumMapKeys[N Number, V any](m map[N]V) N {
+	var total N = 0
+	for k := range m {
+		total += k
+	}
+	return total
+}
